@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Сотрудники</h1>
+<div class="grid g2">
+  <div class="card tbl">
+    <table>
+      <tr><th>Имя</th><th>Роль</th><th>На руках</th>{% if u.role == 'owner' %}<th></th>{% endif %}</tr>
+      {% for x in users %}
+      <tr style="{{ 'opacity:.5' if not x.active }}"><td><a href="/team/{{ x.id }}">{{ x.name }}</a><div class="small muted">{{ x.email }} {{ x.phone }}</div></td>
+        <td>{{ ROLES[x.role] }}</td><td>{{ cnt.get(x.id, 0) }}</td>
+        {% if u.role == 'owner' %}<td>{% if x.id != u.id %}<form class="inline" method="post" action="/team/{{ x.id }}/toggle"><button class="btn sm alt">{{ 'Отключить' if x.active else 'Включить' }}</button></form>{% endif %}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% if u.role == 'owner' %}
+  <form class="card" method="post" action="/team">
+    <h2>Добавить сотрудника</h2>
+    <div class="field"><label>ФИО</label><input name="name" required></div>
+    <div class="row">
+      <div class="field"><label>Почта (логин)</label><input name="email" type="email" required></div>
+      <div class="field"><label>Телефон</label><input name="phone"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Роль</label><select name="role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if k == 'worker' }}>{{ v }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Пароль</label><input name="password" required minlength="6"></div>
+    </div>
+    <button class="btn">Добавить</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

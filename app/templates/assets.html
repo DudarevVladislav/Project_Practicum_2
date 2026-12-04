@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="head">
+  <h1>Активы</h1>
+  <div class="btns">
+    <a class="btn" href="/assets/new">+ Добавить</a>
+    <a class="btn alt" href="/labels">Печать QR-наклеек</a>
+    <a class="btn alt" href="/export/assets.csv">Excel</a>
+  </div>
+</div>
+<form class="card row" method="get">
+  <div><label>Поиск</label><input name="q" value="{{ q }}" placeholder="название, инв. или серийный №"></div>
+  <div><label>Статус</label><select name="status"><option value="">все</option>
+    {% for k, v in STATUS.items() %}<option value="{{ k }}" {{ 'selected' if k == status }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label>Объект</label><select name="loc"><option value="0">все</option>
+    {% for l in locs %}<option value="{{ l.id }}" {{ 'selected' if l.id == loc }}>{{ l.name }}</option>{% endfor %}</select></div>
+  <div><label>Категория</label><select name="cat"><option value="0">все</option>
+    {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.id == cat }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0 0 auto"><button class="btn">Найти</button></div>
+</form>
+<div class="card tbl">
+  <table>
+    <tr><th>Инв. №</th><th>Наименование</th><th class="hide-m">Где</th><th class="hide-m">У кого</th><th>Статус</th><th class="hide-m">ТО</th></tr>
+    {% for a in rows %}
+    <tr>
+      <td>{{ a.inv }}</td>
+      <td><a href="/assets/{{ a.id }}">{{ a.name }}</a><div class="small muted">{{ a.category.name if a.category else '' }}</div></td>
+      <td class="hide-m">{{ a.location.name if a.location else '—' }}</td>
+      <td class="hide-m">{{ a.holder.name if a.holder else '—' }}</td>
+      <td><span class="badge b-{{ a.status }}">{{ STATUS[a.status] }}</span></td>
+      <td class="hide-m {{ 'late' if a.service and a.service < today and a.status != 'off' }}">{{ a.service|d }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Ничего не найдено</td></tr>
+    {% endfor %}
+  </table>
+  <p class="small muted">Всего: {{ rows|length }}</p>
+</div>
+{% endblock %}

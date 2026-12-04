@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="head noprint"><h1>QR-наклейки ({{ rows|length }})</h1><button class="btn" onclick="print()">Печать</button></div>
+<div class="labels">
+  {% for a in rows %}
+  <div class="label">
+    <img src="/assets/{{ a.id }}/qr.svg" alt="">
+    <b>{{ a.inv }}</b>
+    <div class="small">{{ a.name }}</div>
+    <div class="small muted">{{ org.name }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

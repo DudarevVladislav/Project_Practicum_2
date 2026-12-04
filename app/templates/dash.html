@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="head">
+  <div><h1>{{ org.name }}</h1><span class="muted small">Тариф: {{ {'trial':'пробный','saas':'SaaS','onprem':'On-Premise'}[org.plan] }}</span></div>
+  <div class="btns"><a class="btn" href="/assets/new">+ Актив</a><a class="btn alt" href="/scan">Сканировать QR</a></div>
+</div>
+
+<div class="grid g4">
+  <div class="card stat"><b>{{ count }}</b><span>единиц в учёте</span></div>
+  <div class="card stat"><b>{{ total|money }}</b><span>стоимость парка</span></div>
+  <div class="card stat"><b>{{ by_status.issued }}</b><span>выдано сотрудникам</span></div>
+  <div class="card stat"><b>{{ by_status.repair }}</b><span>в ремонте</span></div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>ТО: просрочено и в ближайшие 14 дней</h2>
+    {% if due %}
+    <table>
+      {% for a in due %}
+      <tr><td><a href="/assets/{{ a.id }}">{{ a.name }}</a><div class="small muted">{{ a.inv }} · {{ a.location.name if a.location else '' }}</div></td>
+        <td class="{{ 'late' if a.service < today else '' }}" style="white-space:nowrap">{{ a.service|d }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">Всё обслужено вовремя</p>{% endif %}
+    {% if warr %}
+    <h2 style="margin-top:18px">Гарантия заканчивается (30 дней)</h2>
+    <table>{% for a in warr %}<tr><td><a href="/assets/{{ a.id }}">{{ a.name }}</a></td><td>{{ a.warranty|d }}</td></tr>{% endfor %}</table>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Распределение по объектам</h2>
+    {% set mx = (by_loc|map(attribute=1)|max) if by_loc else 1 %}
+    {% for name, c in by_loc %}
+    <div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span>{{ name }}</span><b style="flex:0">{{ c }}</b></div>
+      <div class="bar"><i style="width:{{ (c / mx * 100)|round }}%"></i></div></div>
+    {% else %}<p class="muted">Пока пусто</p>{% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><h2 style="margin:0">Последние операции</h2><a href="/history" class="small">весь журнал</a></div>
+  <div class="tbl"><table>
+    {% for o in ops %}
+    <tr><td class="small muted" style="white-space:nowrap">{{ o.at|dt }}</td><td>{{ OPS[o.kind] }}</td>
+      <td><a href="/assets/{{ o.asset_id }}">{{ o.asset.name }}</a></td>
+      <td class="hide-m">{{ o.to_user.name if o.to_user else '' }}{% if o.to_loc %} → {{ o.to_loc.name }}{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}

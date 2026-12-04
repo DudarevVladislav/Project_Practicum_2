@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block mainclass %}narrow{% endblock %}
+{% block body %}
+<div class="card">
+  <div class="brand" style="color:var(--main);margin-bottom:16px"><img src="/static/logo.svg" alt="">{{ APP_NAME }}</div>
+  <h1>Вход</h1>
+  <form method="post" action="/login">
+    <div class="field"><label>Почта</label><input name="email" type="email" required autofocus></div>
+    <div class="field"><label>Пароль</label><input name="password" type="password" required></div>
+    <button class="btn" style="width:100%">Войти</button>
+  </form>
+  <p class="small muted" style="margin-top:16px">Нет аккаунта? <a href="/signup">Зарегистрировать компанию</a></p>
+  <p class="small muted">Демо-доступ: demo@aktiv.ru / demo123</p>
+</div>
+{% endblock %}

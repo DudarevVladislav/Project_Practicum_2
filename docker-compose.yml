@@ -1,0 +1,10 @@
+# On-Premise: docker compose up -d  ->  http://localhost:8000
+services:
+  aktiv:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      ONPREM: "1"
+      SECRET_KEY: "поменяйте-на-случайную-строку"
+    volumes: ["./data:/data"]
+    restart: unless-stopped

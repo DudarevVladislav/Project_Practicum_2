@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="head">
+  <h1>Журнал операций</h1>
+  <div class="btns">
+    <form method="get"><select name="kind" onchange="this.form.submit()"><option value="">все операции</option>
+      {% for k, v in OPS.items() %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ v }}</option>{% endfor %}</select></form>
+    <a class="btn alt" href="/export/ops.csv">Excel</a>
+  </div>
+</div>
+<div class="card tbl">
+  <table>
+    <tr><th>Дата</th><th>Операция</th><th>Актив</th><th class="hide-m">Кто</th><th class="hide-m">Кому / куда</th><th class="hide-m">Комментарий</th></tr>
+    {% for o in ops %}
+    <tr><td class="small" style="white-space:nowrap">{{ o.at|dt }}</td><td>{{ OPS[o.kind] }}</td>
+      <td><a href="/assets/{{ o.asset_id }}">{{ o.asset.name }}</a><div class="small muted">{{ o.asset.inv }}</div></td>
+      <td class="hide-m">{{ o.by.name }}</td>
+      <td class="hide-m">{{ o.to_user.name if o.to_user else '' }}{% if o.to_loc %} → {{ o.to_loc.name }}{% endif %}</td>
+      <td class="hide-m small">{{ o.comment }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

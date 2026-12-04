@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block mainclass %}narrow{% endblock %}
+{% block body %}
+<div class="card">
+  <h1>Подключение компании</h1>
+  <form method="post" action="/signup">
+    <div class="field"><label>Название организации</label><input name="org" required placeholder="ООО «Ромашка»"></div>
+    <div class="field"><label>Ваше имя</label><input name="name" required></div>
+    <div class="field"><label>Почта</label><input name="email" type="email" required></div>
+    <div class="field"><label>Пароль</label><input name="password" type="password" minlength="6" required></div>
+    <button class="btn" style="width:100%">Создать</button>
+  </form>
+  <p class="small muted" style="margin-top:14px">{{ 'Локальная установка' if ONPREM else '14 дней бесплатно, карта не нужна' }}</p>
+</div>
+{% endblock %}

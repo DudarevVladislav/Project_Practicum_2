@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ x.name }}</h1>
+<p class="muted">{{ ROLES[x.role] }} · {{ x.email }} {{ x.phone }}</p>
+<div class="card tbl">
+  <h2>Числится за сотрудником ({{ rows|length }})</h2>
+  <table>
+    {% for a in rows %}<tr><td>{{ a.inv }}</td><td><a href="/assets/{{ a.id }}">{{ a.name }}</a></td><td class="hide-m">{{ a.location.name if a.location else '' }}</td><td>{{ a.price|money }}</td></tr>
+    {% else %}<tr><td class="muted">Ничего</td></tr>{% endfor %}
+  </table>
+  {% if rows %}<p><b>Итого: {{ rows|sum(attribute='price')|money }}</b></p>{% endif %}
+</div>
+<div class="card tbl">
+  <h2>Операции</h2>
+  <table>
+    {% for o in ops %}<tr><td class="small" style="white-space:nowrap">{{ o.at|dt }}</td><td>{{ OPS[o.kind] }}</td><td><a href="/assets/{{ o.asset_id }}">{{ o.asset.name }}</a></td><td class="hide-m small">{{ o.comment }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

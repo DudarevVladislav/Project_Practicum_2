@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="head">
+  <div><h1>{{ a.name }}</h1><span class="badge b-{{ a.status }}">{{ STATUS[a.status] }}</span> <span class="muted small">{{ a.inv }}</span></div>
+  {% if u.role != 'worker' %}<div class="btns"><a class="btn alt" href="/assets/{{ a.id }}/edit">Изменить</a><a class="btn alt" href="/labels?ids={{ a.id }}">QR-наклейка</a></div>{% endif %}
+</div>
+
+{% if limited %}
+<div class="card">
+  <p>Сейчас: <b>{{ a.location.name if a.location else '—' }}</b>{% if a.holder %}, у сотрудника {{ a.holder.name }}{% endif %}.</p>
+  <p class="muted">Операции с этим активом выполняет кладовщик.</p>
+</div>
+{% else %}
+<div class="grid g2">
+  <div class="card">
+    <dl class="kv">
+      <dt>Категория</dt><dd>{{ a.category.name if a.category else '—' }}</dd>
+      <dt>Серийный №</dt><dd>{{ a.serial or '—' }}</dd>
+      <dt>Местоположение</dt><dd>{{ a.location.name if a.location else '—' }}</dd>
+      <dt>Ответственный</dt><dd>{% if a.holder %}<a href="/team/{{ a.holder.id }}">{{ a.holder.name }}</a>{% else %}—{% endif %}</dd>
+      <dt>Стоимость</dt><dd>{{ a.price|money }}</dd>
+      <dt>Куплен</dt><dd>{{ a.bought|d }}</dd>
+      <dt>Гарантия до</dt><dd class="{{ 'late' if a.warranty and a.warranty < today }}">{{ a.warranty|d }}</dd>
+      <dt>Следующее ТО</dt><dd class="{{ 'late' if a.service and a.service < today }}">{{ a.service|d }}</dd>
+      {% if a.note %}<dt>Примечание</dt><dd>{{ a.note }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="card" style="text-align:center">
+    <img class="qr" src="/assets/{{ a.id }}/qr.svg" alt="QR">
+    <p class="small muted">QR ведёт на эту карточку</p>
+  </div>
+</div>
+
+{% if a.status != 'off' %}
+<div class="card ops">
+  <h2>Операции</h2>
+  {% if u.role == 'worker' %}
+    <form method="post" action="/assets/{{ a.id }}/op"><input type="hidden" name="kind" value="return">
+      <button class="btn">Сдать на склад</button></form>
+  {% else %}
+    {% if a.status in ('store', 'issued') %}
+    <details {{ 'open' if a.status == 'store' }}><summary>{{ 'Выдать сотруднику' if a.status == 'store' else 'Передать другому сотруднику' }}</summary>
+      <form method="post" action="/assets/{{ a.id }}/op" class="row"><input type="hidden" name="kind" value="issue">
+        <div><label>Сотрудник</label><select name="user_id" required><option value="">—</option>
+          {% for x in users %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>
+        <div><label>На объект</label><select name="loc_id"><option value="0">без изменения</option>
+          {% for l in locs %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select></div>
+        <div><label>Комментарий</label><input name="comment"></div>
+        <div style="flex:0 0 auto"><button class="btn">Выдать</button></div>
+      </form></details>
+    {% endif %}
+    {% if a.status == 'issued' %}
+    <details open><summary>Принять возврат</summary>
+      <form method="post" action="/assets/{{ a.id }}/op" class="row"><input type="hidden" name="kind" value="return">
+        <div><label>Состояние, комментарий</label><input name="comment" placeholder="исправен"></div>
+        <div style="flex:0 0 auto"><button class="btn">Принять на склад</button></div>
+      </form></details>
+    {% endif %}
+    <details><summary>Переместить на другой объект</summary>
+      <form method="post" action="/assets/{{ a.id }}/op" class="row"><input type="hidden" name="kind" value="move">
+        <div><select name="loc_id" required>{% for l in locs %}<option value="{{ l.id }}" {{ 'selected' if l.id == a.location_id }}>{{ l.name }}</option>{% endfor %}</select></div>
+        <div style="flex:0 0 auto"><button class="btn">Переместить</button></div>
+      </form></details>
+    <details><summary>Обслуживание и ремонт</summary>
+      <form method="post" action="/assets/{{ a.id }}/op" class="row"><input type="hidden" name="kind" value="service">
+        <div><label>Дата следующего ТО</label><input type="date" name="next_service" required></div>
+        <div><label>Что сделано</label><input name="comment" placeholder="замена щёток"></div>
+        <div style="flex:0 0 auto"><button class="btn">Отметить ТО</button></div>
+      </form>
+      <div class="btns" style="margin-top:10px">
+        {% if a.status == 'repair' %}
+        <form class="inline" method="post" action="/assets/{{ a.id }}/op"><input type="hidden" name="kind" value="repaired"><button class="btn">Вернулся из ремонта</button></form>
+        {% else %}
+        <form class="inline" method="post" action="/assets/{{ a.id }}/op"><input type="hidden" name="kind" value="repair"><input type="hidden" name="comment" value=""><button class="btn warn">Отправить в ремонт</button></form>
+        {% endif %}
+      </div></details>
+    <details><summary>Списать</summary>
+      <form method="post" action="/assets/{{ a.id }}/op" class="row"><input type="hidden" name="kind" value="off">
+        <div><label>Основание</label><input name="comment" required placeholder="акт № , причина"></div>
+        <div style="flex:0 0 auto"><button class="btn bad">Списать</button></div>
+      </form></details>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card tbl">
+  <h2>История</h2>
+  <table>
+    <tr><th>Дата</th><th>Операция</th><th>Кто</th><th class="hide-m">Кому / куда</th><th class="hide-m">Комментарий</th></tr>
+    {% for o in hist %}
+    <tr><td class="small" style="white-space:nowrap">{{ o.at|dt }}</td><td>{{ OPS[o.kind] }}</td><td>{{ o.by.name }}</td>
+      <td class="hide-m">{{ o.to_user.name if o.to_user else '' }}{% if o.to_loc %} → {{ o.to_loc.name }}{% endif %}</td>
+      <td class="hide-m small">{{ o.comment }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

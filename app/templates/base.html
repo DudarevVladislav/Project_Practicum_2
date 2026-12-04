@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3b57">
+<title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/logo.svg">
+</head>
+<body>
+{% if u %}
+<header class="top">
+  <a class="brand" href="{{ '/dash' if u.role != 'worker' else '/my' }}"><img src="/static/logo.svg" alt="">{{ APP_NAME }}</a>
+  <nav class="nav">
+    {% if u.role != 'worker' %}
+    <a href="/dash">Сводка</a>
+    <a href="/assets">Активы</a>
+    <a href="/locations">Объекты</a>
+    <a href="/team">Сотрудники</a>
+    <a href="/history">Журнал</a>
+    {% endif %}
+    <a href="/my">Мои</a>
+    <a href="/scan">Сканер</a>
+    {% if u.role == 'owner' %}<a href="/settings">Настройки</a>{% endif %}
+  </nav>
+  <div class="who"><span>{{ u.name.split(' ')[0] }} · {{ ROLES[u.role] }}</span><a href="/logout">Выйти</a></div>
+</header>
+<nav class="tabbar">
+  {% if u.role != 'worker' %}<a href="/dash">Сводка</a><a href="/assets">Активы</a>{% else %}<a href="/my">Мои</a>{% endif %}
+  <a href="/scan" class="scanbtn">QR</a>
+  {% if u.role != 'worker' %}<a href="/my">Мои</a><a href="/history">Журнал</a>{% else %}<a href="/logout">Выйти</a>{% endif %}
+</nav>
+{% endif %}
+<main class="{% block mainclass %}wrap{% endblock %}">
+  {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

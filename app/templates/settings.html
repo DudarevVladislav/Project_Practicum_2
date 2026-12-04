@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Настройки организации</h1>
+<form class="card" method="post" action="/settings" style="max-width:560px">
+  <div class="field"><label>Название</label><input name="name" value="{{ org.name }}" required></div>
+  {% if not ONPREM %}
+  <div class="field"><label>Тариф</label><select name="plan">
+    <option value="trial" {{ 'selected' if org.plan == 'trial' }}>Пробный (14 дней)</option>
+    <option value="saas" {{ 'selected' if org.plan == 'saas' }}>SaaS — 990 ₽/мес</option></select></div>
+  {% else %}
+  <p class="muted">Версия On-Premise, развёрнута на сервере организации.</p>
+  {% endif %}
+  <button class="btn">Сохранить</button>
+</form>
+<div class="card" style="max-width:560px">
+  <h2>Выгрузки</h2>
+  <div class="btns"><a class="btn alt" href="/export/assets.csv">Реестр активов</a><a class="btn alt" href="/export/ops.csv">Журнал операций</a></div>
+</div>
+{% endblock %}

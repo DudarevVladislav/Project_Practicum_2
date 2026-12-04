@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Сканер QR</h1>
+<div class="card" style="text-align:center">
+  <div id="reader"></div>
+  <p class="small muted">Наведите камеру на наклейку. Если камера недоступна, введите номер вручную.</p>
+  <form method="get" action="/find" class="row" style="max-width:420px;margin:0 auto">
+    <input name="code" placeholder="ИН-00001 или серийный №" required>
+    <button class="btn" style="flex:0 0 auto">Найти</button>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+  const qr = new Html5Qrcode("reader");
+  qr.start({ facingMode: "environment" }, { fps: 10, qrbox: 230 }, txt => {
+    qr.stop();
+    location.href = "/find?code=" + encodeURIComponent(txt);
+  }).catch(() => document.getElementById("reader").innerHTML = "<p class='muted'>Нет доступа к камере</p>");
+</script>
+{% endblock %}

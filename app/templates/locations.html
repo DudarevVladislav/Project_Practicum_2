@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Склады и объекты</h1>
+<div class="grid g2">
+  <div class="card tbl">
+    <table>
+      <tr><th>Название</th><th>Тип</th><th>Ед.</th></tr>
+      {% for l in rows %}
+      <tr><td><a href="/assets?loc={{ l.id }}">{{ l.name }}</a><div class="small muted">{{ l.address }}</div></td>
+        <td>{{ 'Склад' if l.kind == 'store' else 'Объект' }}</td><td>{{ cnt.get(l.id, 0) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div>
+    <form class="card" method="post" action="/locations">
+      <h2>Добавить</h2>
+      <div class="field"><label>Название</label><input name="name" required placeholder="ЖК «Северный», секция 2"></div>
+      <div class="field"><label>Адрес</label><input name="address"></div>
+      <div class="field"><label>Тип</label><select name="kind"><option value="site">Объект</option><option value="store">Склад</option></select></div>
+      <button class="btn">Добавить</button>
+    </form>
+    <form class="card" method="post" action="/categories">
+      <h2>Категории</h2>
+      <p class="small muted">{{ cats|map(attribute='name')|join(', ') }}</p>
+      <div class="row"><input name="name" required placeholder="Новая категория"><button class="btn" style="flex:0 0 auto">+</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

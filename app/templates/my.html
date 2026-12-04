@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="head"><h1>У меня на руках</h1><a class="btn acc" href="/scan">Сканировать QR</a></div>
+{% for a in rows %}
+<div class="card">
+  <div class="head" style="margin:0 0 8px"><b><a href="/assets/{{ a.id }}">{{ a.name }}</a></b><span class="muted small">{{ a.inv }}</span></div>
+  <div class="small muted" style="margin-bottom:10px">{{ a.location.name if a.location else '' }}</div>
+  <div class="btns">
+    <form class="inline" method="post" action="/assets/{{ a.id }}/op"><input type="hidden" name="kind" value="return"><button class="btn sm">Сдать на склад</button></form>
+    <form class="pass" method="post" action="/assets/{{ a.id }}/op"><input type="hidden" name="kind" value="issue">
+      <select name="user_id" required><option value="">передать коллеге…</option>{% for x in users %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select>
+      <button class="btn sm alt">Передать</button></form>
+  </div>
+</div>
+{% else %}
+<div class="card muted">Сейчас за вами ничего не числится</div>
+{% endfor %}
+{% endblock %}

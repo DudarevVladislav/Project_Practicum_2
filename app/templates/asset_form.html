@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ 'Новый актив' if not a.id else 'Редактирование' }}</h1>
+<form class="card" method="post" action="/assets/save">
+  <input type="hidden" name="aid" value="{{ a.id or 0 }}">
+  <div class="row">
+    <div class="field" style="flex:0 1 160px"><label>Инв. номер</label><input name="inv" value="{{ a.inv }}" required></div>
+    <div class="field" style="flex:3 1 300px"><label>Наименование</label><input name="name" value="{{ a.name }}" required placeholder="Перфоратор Makita HR2470"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Категория</label><select name="category_id"><option value="0">—</option>
+      {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.id == a.category_id }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Серийный номер</label><input name="serial" value="{{ a.serial }}"></div>
+    <div class="field"><label>Стоимость, ₽</label><input name="price" type="number" step="0.01" min="0" value="{{ a.price|float }}"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Дата покупки</label><input type="date" name="bought" value="{{ a.bought or '' }}"></div>
+    <div class="field"><label>Гарантия до</label><input type="date" name="warranty" value="{{ a.warranty or '' }}"></div>
+    <div class="field"><label>Следующее ТО / поверка</label><input type="date" name="service" value="{{ a.service or '' }}"></div>
+  </div>
+  {% if not a.id %}
+  <div class="field"><label>Куда поставить на учёт</label><select name="location_id">
+    {% for l in locs %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select></div>
+  {% endif %}
+  <div class="field"><label>Примечание</label><textarea name="note">{{ a.note }}</textarea></div>
+  <div class="btns"><button class="btn">Сохранить</button><a class="btn alt" href="{{ '/assets/%d' % a.id if a.id else '/assets' }}">Отмена</a></div>
+</form>
+{% endblock %}

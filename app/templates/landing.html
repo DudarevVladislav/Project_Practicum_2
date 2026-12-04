@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block mainclass %}{% endblock %}
+{% block body %}
+<section class="hero">
+  <div class="in">
+    <div class="brand" style="margin-bottom:28px"><img src="/static/logo.svg" alt="">{{ APP_NAME }}</div>
+    <h1>Учёт инструмента и оборудования для малого бизнеса</h1>
+    <p>Кто взял перфоратор, на каком объекте нивелир и когда ТО у генератора. Выдача и возврат по QR-коду с телефона, история по каждой единице, отчёты для руководителя.</p>
+    <div class="btns" style="margin-top:24px">
+      <a class="btn acc" href="/signup">Подключить компанию</a>
+      <a class="btn alt" href="/login">Войти</a>
+    </div>
+    <p class="small" style="margin-top:22px">Демо: <a style="color:#f2b134" href="/demo?role=owner">руководитель</a> ·
+      <a style="color:#f2b134" href="/demo?role=keeper">кладовщик</a> ·
+      <a style="color:#f2b134" href="/demo?role=worker">сотрудник</a></p>
+  </div>
+</section>
+<section class="feat">
+  <div class="grid g3">
+    <div class="card"><h2>Где что лежит</h2><p class="muted">Каждая единица привязана к складу или объекту и к ответственному сотруднику.</p></div>
+    <div class="card"><h2>QR за 2 действия</h2><p class="muted">Наклейка на инструмент, сканирование камерой телефона, выдача или возврат.</p></div>
+    <div class="card"><h2>Сроки ТО и гарантии</h2><p class="muted">Сводка подсвечивает просроченное обслуживание и заканчивающуюся гарантию.</p></div>
+    <div class="card"><h2>Материальная ответственность</h2><p class="muted">Журнал операций: кто, кому, когда и куда передал. Выгрузка в Excel.</p></div>
+    <div class="card"><h2>ПК и телефон</h2><p class="muted">Один адаптивный веб-интерфейс, ничего не нужно устанавливать.</p></div>
+    <div class="card"><h2>Три роли</h2><p class="muted">Руководитель, кладовщик и сотрудник видят только то, что им нужно.</p></div>
+  </div>
+  <h2 style="margin-top:24px">Варианты подключения</h2>
+  <div class="grid g2">
+    <div class="card price"><h2>SaaS (облако)</h2><b>990 ₽/мес</b><p class="muted">до 300 активов и 15 пользователей, 14 дней бесплатно, обновления и резервные копии включены</p></div>
+    <div class="card price"><h2>On-Premise</h2><b>29 900 ₽ разово</b><p class="muted">лицензия на развёртывание на сервере клиента (Docker), без ограничений по активам</p></div>
+  </div>
+</section>
+{% endblock %}
